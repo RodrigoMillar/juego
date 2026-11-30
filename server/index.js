@@ -33,6 +33,8 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const AVATAR_RE = /^pilots\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$/i;
 const OLD_BODY_PURPLE = '#8b5cf6';
+const OLD_BODY_PINK = '#ff3ea5';
+const BODY_GRAY = '#808080';
 const CAR_MODELS = [
   'lada',
   'fiat',
@@ -48,6 +50,7 @@ const CAR_MODELS = [
   'bus',
   'fiorino',
   'variant',
+  'integra',
 ];
 const CAR_FINISHES = ['gloss', 'matte', 'metal'];
 
@@ -75,14 +78,15 @@ function sanitizeName(raw) {
 
 function sanitizeCar(input) {
   const source = input && typeof input === 'object' ? input : {};
+  const color = typeof source.color === 'string' && HEX_RE.test(source.color) ? source.color.toLowerCase() : '';
   const car = {
     model: CAR_MODELS.includes(source.model) ? source.model : 'lada',
     color:
-      typeof source.color === 'string' &&
-      HEX_RE.test(source.color) &&
-      source.color.toLowerCase() !== OLD_BODY_PURPLE
-        ? source.color
-        : '#000000',
+      color === OLD_BODY_PINK
+        ? BODY_GRAY
+        : color === OLD_BODY_PURPLE
+          ? '#000000'
+          : color || '#000000',
     accent: typeof source.accent === 'string' && HEX_RE.test(source.accent) ? source.accent : '#ff3ea5',
     style: clampInt(source.style, 0, 2),
     finish: CAR_FINISHES.includes(source.finish) ? source.finish : 'gloss',

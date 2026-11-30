@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="384" viewBox="0 0 1024 384">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080d1a"/>
+      <stop offset="1" stop-color="#121d35"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="384" fill="url(#bg)"/>
+  <rect x="14" y="14" width="996" height="356" fill="none" stroke="#f97316" stroke-width="16"/>
+  <rect width="1024" height="10" fill="#f97316"/>
+  <rect y="374" width="1024" height="10" fill="#f97316"/>
+  <text x="512" y="146" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="88" font-weight="800" fill="#f8fbff" filter="url(#glow)">PUBLICIDAD AQUI</text>
+  <text x="512" y="269" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="600" fill="#f97316">TU MARCA EN LA PISTA</text>
+</svg>

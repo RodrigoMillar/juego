@@ -32,7 +32,8 @@ export type CarModelId =
   | 'ambulancia'
   | 'bus'
   | 'fiorino'
-  | 'variant';
+  | 'variant'
+  | 'integra';
 export type CarFinish = 'gloss' | 'matte' | 'metal';
 
 export interface CarModel {
@@ -56,6 +57,7 @@ export const CAR_MODELS: ReadonlyArray<CarModel> = [
   { id: 'bus', name: 'Micro Bus', year: '1985' },
   { id: 'fiorino', name: 'Fiat Fiorino', year: '1995' },
   { id: 'variant', name: 'VW Variant', year: '1965' },
+  { id: 'integra', name: 'Honda Integra', year: '1993' },
 ];
 
 export const CAR_FINISHES: ReadonlyArray<{ id: CarFinish; label: string }> = [
@@ -199,14 +201,16 @@ export function clampInt(value: unknown, min: number, max: number): number {
 
 export function normalizeCar(input: Partial<CarConfig> | null | undefined): CarConfig {
   const src = input && typeof input === 'object' ? input : {};
+  const color =
+    typeof src.color === 'string' && HEX_RE.test(src.color) ? src.color.toLowerCase() : '';
   const car: CarConfig = {
     model: isCarModel(src.model) ? src.model : DEFAULT_CAR.model,
     color:
-      typeof src.color === 'string' &&
-      HEX_RE.test(src.color) &&
-      src.color.toLowerCase() !== '#8b5cf6'
-        ? src.color
-        : DEFAULT_CAR.color,
+      color === '#ff3ea5'
+        ? '#808080'
+        : color === '#8b5cf6'
+          ? DEFAULT_CAR.color
+          : color || DEFAULT_CAR.color,
     accent: typeof src.accent === 'string' && HEX_RE.test(src.accent) ? src.accent : DEFAULT_CAR.accent,
     style: clampInt(src.style, 0, 2) as BodyStyle,
     finish: isCarFinish(src.finish) ? src.finish : DEFAULT_CAR.finish,

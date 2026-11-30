@@ -19,6 +19,7 @@ const AMBULANCIA_GLB_PATH = '/models/ambulancia.glb';
 const BUS_GLB_PATH = '/models/bus.glb';
 const FIORINO_GLB_PATH = '/models/fiat_fiorino.glb';
 const VARIANT_GLB_PATH = '/models/volkswagen_variant.glb';
+const INTEGRA_GLB_PATH = '/models/honda_integra.glb';
 
 export interface CarModel {
   group: THREE.Group;
@@ -1286,7 +1287,8 @@ function buildAmbulancia(group: THREE.Group, mats: CarMaterials, config: CarConf
     length,
     () => false,
     legacyGroup,
-    [0, Math.PI, 0],
+    // El GLB de la ambulancia ya mira hacia +Z; no lo rotamos.
+    [0, 0, 0],
     (model) => {
       // El GLB trae un plano de sombra enorme que infla el tamano del auto.
       const stray: THREE.Object3D[] = [];
@@ -1340,6 +1342,8 @@ function buildBus(group: THREE.Group, mats: CarMaterials, config: CarConfig): Ca
     length,
     () => false,
     legacyGroup,
+    // El GLB del bus viene invertido: lo giramos 180 grados para avanzar hacia +Z.
+    [0, Math.PI, 0],
   );
 
   addUnderglow(group, mats, width, length);
@@ -1440,6 +1444,54 @@ function buildVariant(group: THREE.Group, mats: CarMaterials, config: CarConfig)
   return { group, wheels, length };
 }
 
+// ---------------------------------------------------------------------------
+// Honda Integra (1993)
+// ---------------------------------------------------------------------------
+function buildIntegra(group: THREE.Group, mats: CarMaterials, config: CarConfig): CarModel {
+  const width = 1.72;
+  const length = 4.5;
+  const radius = 0.33;
+  const bodyY = 0.56;
+
+  const legacyGroup = new THREE.Group();
+  legacyGroup.name = 'legacy-primitives';
+  group.add(legacyGroup);
+
+  rbox(legacyGroup, [width, 0.5, length * 0.94], 0.14, [0, bodyY, 0], mats.body);
+  rbox(legacyGroup, [width * 0.9, 0.46, length * 0.58], 0.13, [0, bodyY + 0.38, -0.18], mats.glass);
+  rbox(legacyGroup, [width * 0.92, 0.08, length * 0.56], 0.04, [0, bodyY + 0.64, -0.18], mats.body);
+  rbox(legacyGroup, [width * 0.88, 0.12, 0.08], 0.04, [0, bodyY + 0.82, -length * 0.38], mats.accent);
+
+  const wheels = addWheels(
+    group,
+    mats,
+    [
+      { radius, width: 0.24, x: -width / 2 + 0.05, z: length * 0.32, rim: 'alloy' },
+      { radius, width: 0.24, x: width / 2 - 0.05, z: length * 0.32, rim: 'alloy' },
+      { radius, width: 0.24, x: -width / 2 + 0.05, z: -length * 0.31, rim: 'alloy' },
+      { radius, width: 0.24, x: width / 2 - 0.05, z: -length * 0.31, rim: 'alloy' },
+    ],
+    mats.accent.color,
+  );
+
+  loadGlbCar(
+    INTEGRA_GLB_PATH,
+    group,
+    mats,
+    config,
+    wheels,
+    length,
+    () => false,
+    legacyGroup,
+    // El frontal del GLB ya apunta hacia +Z.
+    [0, 0, 0],
+  );
+
+  addUnderglow(group, mats, width, length);
+  addShadow(group, width, length);
+  return { group, wheels, length };
+}
+
 const BUILDERS = {
   lada: buildLada,
   fiat: buildFiat,
@@ -1455,6 +1507,7 @@ const BUILDERS = {
   bus: buildBus,
   fiorino: buildFiorino,
   variant: buildVariant,
+  integra: buildIntegra,
 } as const;
 
 export function createCarModel(config: CarConfig): CarModel {

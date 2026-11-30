@@ -214,7 +214,7 @@ function resetHud(): void {
 // ---------------------------------------------------------------------------
 // Garage
 // ---------------------------------------------------------------------------
-const BODY_COLORS = ['#000000', '#22d3ee', '#ff3ea5', '#a3e635', '#f97316', '#ef4444', '#facc15', '#e2e8f0'];
+const BODY_COLORS = ['#000000', '#22d3ee', '#808080', '#a3e635', '#f97316', '#ef4444', '#facc15', '#e2e8f0'];
 const STAT_DEFS: Array<{ key: 'speed' | 'accel' | 'grip'; label: string }> = [
   { key: 'speed', label: 'Velocidad punta' },
   { key: 'accel', label: 'Aceleración' },
@@ -286,6 +286,8 @@ function buildGarageUi(): void {
     { name: 'Kuyz', photo: 'pilots/Kuyz.jpg', skin: '#e0ac69', hair: '#241a12', eyes: '#3a2418', hairStyle: 2 },
     { name: 'Leo', photo: 'pilots/Leo.jpg', skin: '#f1c27d', hair: '#2b1d12', eyes: '#2b4a6b', hairStyle: 1 },
     { name: 'Juampy', photo: 'pilots/juampy.jpeg', skin: '#c68642', hair: '#1a1a1a', eyes: '#4a2f1f', hairStyle: 3 },
+    { name: 'Ale', photo: 'pilots/Ale.jpg', skin: '#f1c27d', hair: '#3b2f2f', eyes: '#2b6cb0', hairStyle: 1 },
+    { name: 'Weastardes', photo: 'pilots/Weastardes.jpeg', skin: '#c68642', hair: '#1a1a1a', eyes: '#3a2418', hairStyle: 2 },
   ];
   for (const preset of presets) {
     const button = document.createElement('button');

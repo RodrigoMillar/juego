@@ -14,6 +14,34 @@ const HALF_WIDTH = 7;
 const WALL_OFFSET = HALF_WIDTH + 1.4;
 const SAMPLE_COUNT = 800;
 
+/**
+ * Carteles publicitarios de la pista.
+ * Las imagenes viven en public/carteles/ y se pueden editar sin tocar este archivo.
+ * `at` es la posicion en la vuelta (0 a 1) y `side` indica la barrera: -1 izquierda, 1 derecha.
+ * `title`, `subtitle` y `color` se usan solo si falta la imagen.
+ */
+interface AdBoard {
+  at: number;
+  side: -1 | 1;
+  title: string;
+  subtitle: string;
+  color: string;
+  image: string;
+}
+
+const AD_BOARDS: AdBoard[] = [
+  { at: 0.05, side: 1, title: 'PUENTE ALTO', subtitle: 'STREET RACING', color: '#22d3ee', image: '/carteles/01-puente-alto.png' },
+  { at: 0.14, side: -1, title: 'NEON NIGHTS', subtitle: 'CARRERAS NOCTURNAS', color: '#ff3ea5', image: '/carteles/02-puente-alto.png' },
+  { at: 0.23, side: 1, title: 'GARAGE 21', subtitle: 'PREPARACION Y TUNING', color: '#a3e635', image: '/carteles/03-puente-alto.png' },
+  { at: 0.32, side: -1, title: 'CAFE DEL SUR', subtitle: 'PUNTO DE ENCUENTRO', color: '#facc15', image: '/carteles/04-puente-alto.png' },
+  { at: 0.41, side: 1, title: 'TURBO CLUB', subtitle: 'POTENCIA PURA', color: '#f97316', image: '/carteles/05-puente-alto.png' },
+  { at: 0.5, side: -1, title: 'PISTA LIBRE', subtitle: 'SIN LIMITES', color: '#22d3ee', image: '/carteles/06-puente-alto.png' },
+  { at: 0.59, side: 1, title: 'PILOTOS PA', subtitle: 'NUEVA GENERACION', color: '#ff3ea5', image: '/carteles/07-puente-alto.png' },
+  { at: 0.68, side: -1, title: 'AUTO REPUESTOS', subtitle: 'SERVICIO 24/7', color: '#a3e635', image: '/carteles/08-puente-alto.png' },
+  { at: 0.77, side: 1, title: 'LUCES NEON', subtitle: 'ESTILO UNICO', color: '#facc15', image: '/carteles/09-puente-alto.png' },
+  { at: 0.88, side: -1, title: 'PUBLICIDAD AQUI', subtitle: 'TU MARCA EN LA PISTA', color: '#f97316', image: '/carteles/10-puente-alto.png' },
+];
+
 const CONTROL_POINTS: Array<[number, number]> = [
   [0, 0],
   [70, -45],
@@ -142,6 +170,151 @@ function checkerTexture(): THREE.CanvasTexture {
   return texture;
 }
 
+function adTexture(title: string, subtitle: string, accent: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d')!;
+
+  const background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  background.addColorStop(0, '#080d1a');
+  background.addColorStop(1, '#121d35');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 16;
+  ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, canvas.width, 10);
+  ctx.fillRect(0, canvas.height - 10, canvas.width, 10);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  ctx.font = '800 92px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.fillStyle = '#f8fbff';
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 26;
+  ctx.fillText(title.toUpperCase(), canvas.width / 2, canvas.height * 0.38, canvas.width * 0.86);
+
+  ctx.shadowBlur = 0;
+  ctx.font = '600 42px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.fillStyle = accent;
+  ctx.fillText(subtitle.toUpperCase(), canvas.width / 2, canvas.height * 0.7, canvas.width * 0.82);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function fittedAdTexture(image: HTMLImageElement): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#080d1a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  if (width > 0 && height > 0) {
+    const scale = Math.min(canvas.width / width, canvas.height / height);
+    const drawWidth = width * scale;
+    const drawHeight = height * scale;
+    ctx.drawImage(
+      image,
+      (canvas.width - drawWidth) / 2,
+      (canvas.height - drawHeight) / 2,
+      drawWidth,
+      drawHeight,
+    );
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+const adTextureLoader = new THREE.TextureLoader();
+
+function addBillboards(group: THREE.Group, samples: THREE.Vector3[], tangents: THREE.Vector3[]) {
+  const postGeo = new THREE.BoxGeometry(0.26, 4.6, 0.26);
+  const postMat = new THREE.MeshStandardMaterial({
+    color: 0x1b2740,
+    metalness: 0.55,
+    roughness: 0.45,
+  });
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: 0x0b1222,
+    metalness: 0.6,
+    roughness: 0.4,
+  });
+  const panelGeo = new THREE.PlaneGeometry(8.2, 3.2);
+
+  for (const board of AD_BOARDS) {
+    const index = Math.floor(board.at * samples.length) % samples.length;
+    const point = samples[index];
+    const tangent = tangents[index];
+    const offset = WALL_OFFSET + 7.2;
+    const lateralX = tangent.z * board.side;
+    const lateralZ = -tangent.x * board.side;
+
+    const sign = new THREE.Group();
+    sign.name = 'billboard-' + board.title;
+    sign.position.set(point.x + lateralX * offset, 0, point.z + lateralZ * offset);
+    // El frente del letrero (+Z local) siempre mira hacia la pista.
+    sign.rotation.y = Math.atan2(tangent.x, tangent.z) - board.side * Math.PI / 2;
+
+    for (const x of [-3.4, 3.4]) {
+      const post = new THREE.Mesh(postGeo, postMat);
+      post.position.set(x, 2.3, 0);
+      sign.add(post);
+    }
+
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(8.6, 3.6, 0.24), frameMat);
+    frame.position.y = 4.7;
+    sign.add(frame);
+
+    const fallbackTexture = adTexture(board.title, board.subtitle, board.color);
+    const panelMaterial = new THREE.MeshBasicMaterial({
+      map: fallbackTexture,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const panel = new THREE.Mesh(panelGeo, panelMaterial);
+    panel.position.set(0, 4.7, 0.14);
+    sign.add(panel);
+
+    adTextureLoader.load(
+      board.image,
+      (texture) => {
+        const fitted = fittedAdTexture(texture.image as HTMLImageElement);
+        panelMaterial.map = fitted;
+        panelMaterial.needsUpdate = true;
+        fallbackTexture.dispose();
+        texture.dispose();
+      },
+      undefined,
+      () => {
+        // Si falta el archivo, se conserva el cartel generado por codigo.
+      },
+    );
+
+    const glow = new THREE.Mesh(
+      new THREE.BoxGeometry(8.4, 0.12, 0.12),
+      new THREE.MeshBasicMaterial({ color: board.color, toneMapped: false }),
+    );
+    glow.position.set(0, 2.86, 0.18);
+    sign.add(glow);
+
+    group.add(sign);
+  }
+}
+
 function nearestDistanceSq(samples: THREE.Vector3[], x: number, z: number): number {
   let best = Infinity;
   for (const s of samples) {
@@ -203,6 +376,9 @@ function buildScenery(group: THREE.Group, samples: THREE.Vector3[], tangents: TH
       group.add(pylon);
     }
   }
+
+  // Advertising signs along both sides of the lap.
+  addBillboards(group, samples, tangents);
 
   // Start gantry.
   const start = samples[0];
